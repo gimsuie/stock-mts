@@ -1,0 +1,25 @@
+{
+  "name": "전형진 투자 계좌",
+  "short_name": "전형진계좌",
+  "description": "전형진님 국내·미국 투자 계좌 — 종합위탁 834-02-910482",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0B0F17",
+  "theme_color": "#0B0F17",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
