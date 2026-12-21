@@ -180,6 +180,13 @@
     content: ""; position: absolute; right: -70px; top: -100px; width: 250px; height: 250px; border-radius: 50%;
     background: radial-gradient(circle, rgba(232, 179, 75, .16), transparent 65%); pointer-events: none;
   }
+  .asset-cols { position: relative; z-index: 1; }
+  @media (min-width: 640px) {
+    .asset-cols { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 22px; align-items: stretch; }
+    .asset-right { border-left: 1px solid var(--line); padding-left: 22px; display: flex; flex-direction: column; justify-content: center; }
+    .asset-right .comp { margin-top: 0; }
+    .asset-right .asset-detail { margin-top: 14px; }
+  }
   .asset-head { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; }
   .asset-label { font-size: 12px; font-weight: 700; color: #A9B6CA; letter-spacing: .01em; }
   .refresh-btn {
@@ -276,7 +283,7 @@
     cursor: pointer; transition: border-color .15s ease;
   }
   .hold-item:active { border-color: var(--line-strong); }
-  .hold-main { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 12px 14px 3px; }
+  .hold-main { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 11px 13px 2px; }
   .hold-id { min-width: 0; }
   .hold-name { margin: 0; font-size: 15.5px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; display: flex; align-items: center; flex-wrap: wrap; gap: 2px 6px; }
   .hold-ticker { font-size: 11px; font-weight: 600; color: var(--faint); }
@@ -291,8 +298,8 @@
   .hold-pnl .pl-l { display: block; font-size: 10px; font-weight: 600; color: var(--faint); }
   .hold-pnl .pl { display: block; margin-top: 1px; font-size: 15px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; }
   .hold-pnl .pr { display: block; font-size: 12px; font-weight: 800; white-space: nowrap; }
-  .spark { padding: 3px 10px 3px; height: 40px; color: var(--faint); }
-  .spark svg { display: block; width: 100%; height: 34px; }
+  .spark { padding: 2px 10px 2px; height: 36px; color: var(--faint); }
+  .spark svg { display: block; width: 100%; height: 31px; }
   .spark svg.up { color: var(--up); }
   .spark svg.down { color: var(--down); }
   .spark svg.flat { color: var(--sub); }
@@ -302,14 +309,14 @@
   }
   .hold-grid.col2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hold-grid.bare { border-top: 0; }
-  .hold-cell { background: #121926; padding: 8px 6px 9px; min-width: 0; }
-  .hold-cell span { display: block; font-size: 10px; font-weight: 600; color: var(--sub); white-space: nowrap; }
+  .hold-cell { background: #121926; padding: 7px 4px 8px; min-width: 0; }
+  .hold-cell span { display: block; font-size: 9.5px; font-weight: 600; color: var(--sub); white-space: nowrap; }
   .hold-cell b {
     display: block; margin-top: 1px;
-    font-size: clamp(10.5px, 2.9vw, 12.5px); font-weight: 800; letter-spacing: -0.02em;
+    font-size: clamp(10px, 2.55vw, 11.5px); font-weight: 800; letter-spacing: -0.03em;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .hold-cell b small { display: block; font-size: 9.5px; font-weight: 600; color: var(--faint); }
+  .hold-cell b small { display: block; font-size: 9px; font-weight: 600; color: var(--faint); }
   .hold-cell b.up { color: var(--up); }
   .hold-cell b.down { color: var(--down); }
 
@@ -563,37 +570,43 @@
   <!-- 1. 주식잔고 -->
   <section id="view-hold" role="tabpanel" aria-labelledby="nav-hold">
     <div class="card asset-card">
-      <div class="asset-head">
-        <span class="asset-label">총 평가자산</span>
-        <button class="refresh-btn" id="btn-quote-refresh" type="button" aria-label="시세 새로고침"><svg class="glyph" aria-hidden="true"><use href="#glyph-refresh"></use></svg><span id="refresh-label">시세 새로고침</span></button>
-      </div>
-      <div class="asset-value"><b id="sum-total">0</b><small>원</small></div>
-      <div class="asset-sub">
-        <span class="as-item"><span>총평가손익</span><b id="sum-pnl">0원</b></span>
-        <span class="as-item"><span>누적 수익률</span><span class="rate-pill" id="sum-rate">0.00%</span></span>
-      </div>
-      <div class="asset-trio">
-        <div class="trio-cell"><span>투자원금</span><b id="sum-seed">0원</b></div>
-        <div class="trio-cell"><span>실현손익</span><b id="sum-real">0원</b></div>
-        <div class="trio-cell"><span>예수금</span><b id="sum-cash">0원</b></div>
-      </div>
-      <div class="comp">
-        <div class="comp-head"><span>자산 구성</span><em>국내주식 · 미국주식 · 예수금</em></div>
-        <div class="comp-bar">
-          <i class="dom" id="comp-dom" style="width:0%"></i><i class="us" id="comp-us" style="width:0%"></i><i class="cash" id="comp-cash" style="width:0%"></i>
+      <div class="asset-cols">
+        <div class="asset-left">
+          <div class="asset-head">
+            <span class="asset-label">총 평가자산</span>
+            <button class="refresh-btn" id="btn-quote-refresh" type="button" aria-label="시세 새로고침"><svg class="glyph" aria-hidden="true"><use href="#glyph-refresh"></use></svg><span id="refresh-label">시세 새로고침</span></button>
+          </div>
+          <div class="asset-value"><b id="sum-total">0</b><small>원</small></div>
+          <div class="asset-sub">
+            <span class="as-item"><span>총평가손익</span><b id="sum-pnl">0원</b></span>
+            <span class="as-item"><span>누적 수익률</span><span class="rate-pill" id="sum-rate">0.00%</span></span>
+          </div>
+          <div class="asset-trio">
+            <div class="trio-cell"><span>투자원금</span><b id="sum-seed">0원</b></div>
+            <div class="trio-cell"><span>실현손익</span><b id="sum-real">0원</b></div>
+            <div class="trio-cell"><span>예수금</span><b id="sum-cash">0원</b></div>
+          </div>
         </div>
-        <div class="comp-legend">
-          <div class="leg"><div class="leg-top"><i class="dom"></i><span>국내주식</span><b id="leg-dom-pct">0%</b></div><span class="leg-val" id="leg-dom-val">0원</span></div>
-          <div class="leg"><div class="leg-top"><i class="us"></i><span>미국주식</span><b id="leg-us-pct">0%</b></div><span class="leg-val" id="leg-us-val">0원</span></div>
-          <div class="leg"><div class="leg-top"><i class="cash"></i><span>예수금</span><b id="leg-cash-pct">0%</b></div><span class="leg-val" id="leg-cash-val">0원</span></div>
+        <div class="asset-right">
+          <div class="comp">
+            <div class="comp-head"><span>자산 구성</span><em>국내주식 · 미국주식 · 예수금</em></div>
+            <div class="comp-bar">
+              <i class="dom" id="comp-dom" style="width:0%"></i><i class="us" id="comp-us" style="width:0%"></i><i class="cash" id="comp-cash" style="width:0%"></i>
+            </div>
+            <div class="comp-legend">
+              <div class="leg"><div class="leg-top"><i class="dom"></i><span>국내주식</span><b id="leg-dom-pct">0%</b></div><span class="leg-val" id="leg-dom-val">0원</span></div>
+              <div class="leg"><div class="leg-top"><i class="us"></i><span>미국주식</span><b id="leg-us-pct">0%</b></div><span class="leg-val" id="leg-us-val">0원</span></div>
+              <div class="leg"><div class="leg-top"><i class="cash"></i><span>예수금</span><b id="leg-cash-pct">0%</b></div><span class="leg-val" id="leg-cash-val">0원</span></div>
+            </div>
+          </div>
+          <div class="asset-detail">
+            <div class="det-cell"><span>D+2 추정예수금</span><b id="sum-d2">0원</b></div>
+            <div class="det-cell"><span>총매입</span><b id="sum-cost">0원</b></div>
+            <div class="det-cell"><span>주식평가</span><b id="sum-eval">0원</b></div>
+          </div>
+          <div class="quote-status" id="quote-status"><i class="st-dot"></i>시세 정보를 불러오는 중</div>
         </div>
       </div>
-      <div class="asset-detail">
-        <div class="det-cell"><span>D+2 추정예수금</span><b id="sum-d2">0원</b></div>
-        <div class="det-cell"><span>총매입</span><b id="sum-cost">0원</b></div>
-        <div class="det-cell"><span>주식평가</span><b id="sum-eval">0원</b></div>
-      </div>
-      <div class="quote-status" id="quote-status"><i class="st-dot"></i>시세 정보를 불러오는 중</div>
     </div>
 
     <div class="sec-head">
@@ -1552,6 +1565,12 @@
   }
 
   /* ---------- SVG builders ---------- */
+  function axisLabel(v, m) {
+    if (m === 'US') return '$' + (v >= 1000 ? comma(Math.round(v)) : v.toFixed(2));
+    if (v >= 100000) return comma(Math.round(v / 1000) * 1000);
+    if (v >= 10000) return comma(Math.round(v / 100) * 100);
+    return comma(Math.round(v));
+  }
   function fmtBarDate(d) { return pad2(d.getUTCMonth() + 1) + '.' + pad2(d.getUTCDate()); }
   function fmtBarDateLocal(d) { return pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()); }
 
@@ -1631,7 +1650,7 @@
       var val = maxP - (maxP - minP) * (g / 2);
       var gy = y(val);
       out += '<line x1="' + L + '" y1="' + gy.toFixed(1) + '" x2="' + (W - R) + '" y2="' + gy.toFixed(1) + '" stroke="var(--line)" stroke-width="1"/>';
-      out += '<text x="' + (W - 3) + '" y="' + (gy + 3).toFixed(1) + '" text-anchor="end" font-size="9" font-weight="600" fill="var(--sub)">' + esc(it.market === 'US' ? '$' + (val >= 1000 ? comma(Math.round(val)) : val.toFixed(2)) : comma(Math.round(val))) + '</text>';
+      out += '<text x="' + (W - 3) + '" y="' + (gy + 3).toFixed(1) + '" text-anchor="end" font-size="9" font-weight="600" fill="var(--sub)">' + esc(axisLabel(val, it.market)) + '</text>';
     }
     out += '<line x1="' + L + '" y1="' + volTop + '" x2="' + (W - R) + '" y2="' + volTop + '" stroke="var(--line)" stroke-width="1"/>';
     out += '<text x="' + L + '" y="' + (volTop + 10) + '" font-size="8" font-weight="600" fill="var(--faint)">거래량</text>';
